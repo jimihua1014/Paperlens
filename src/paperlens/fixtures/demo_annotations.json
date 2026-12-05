@@ -1,0 +1,208 @@
+{
+  "meta": {
+    "title": "Retrieval Is Not an Antidote: How Retrieval-Augmented Generation Shifts Hallucination in Long-Form Answering",
+    "authors": "A. Moreau, K. Ishida, L. Ferreira",
+    "venue": "Demo paper · PaperLens example fixture",
+    "course": "Academic Writing & Argumentation · Close-reading assignment"
+  },
+  "paragraphs": [
+    {
+      "id": "p001",
+      "zh": "检索增强生成（retrieval-augmented generation, RAG）的部署前提是：把答案锚定在检索到的文档上，模型就更不容易说错。本文在长文本问答场景下检验这一前提——这类任务的答案横跨数段、需要综合多个来源。在 4,218 个问题、三个开放权重生成模型上我们发现：检索使缺乏支撑的断言减少一半以上，占比由 18.4% 降至 7.9%；但它同时引入了一种词汇重叠类指标无法察觉的失效模式——答案为一个真实存在的文档标注了引用，而该文档并不支持这一断言。引用错误率则由 2.1% 升至 11.6%。我们认为，RAG 并非消除幻觉，而是把幻觉挪到了别处；因此，那些只评估忠实度、不评估归属（attribution）的评测体系，会系统性地高估它的收益。",
+      "spans": [
+        {"text": "retrieval reduces unsupported claims by more than half", "type": "evidence"},
+        {"text": "answers that cite a real document for a claim that document does not make", "type": "term"},
+        {"text": "Citation error rises from 2.1% to 11.6%", "type": "evidence"},
+        {"text": "RAG relocates hallucination rather than removing it", "type": "thesis"}
+      ],
+      "note": {
+        "function": "Abstract / overview",
+        "role": "全篇论证的压缩版：先立起领域前提，再用两个方向相反的数字撑开矛盾，最后给出机制性主张。读者在此已获得结论，后文的任务是证明而非揭示。",
+        "techniques": [
+          "关键动作是动词选择——用 relocates（迁移）替代 reduces（减少），一个词就把结论从「有效／无效」抬升到「机制改变」，这是摘要里最省力也最有效的框架设定。",
+          "两个比率（−10.5 与 +9.5 个百分点）并置而不加权，读者会自然感到「一好一坏」；但摘要未说明两个指标是否同量纲、能否相抵，这个省略为后文的论证强度留了余地。"
+        ],
+        "verdict": "论证强度 强：摘要即给出可证伪的经验结构，且主动暴露不利数据，可信度高。"
+      }
+    },
+    {
+      "id": "p002",
+      "zh": "长文本问答本是检索最被寄予厚望的场景。当模型必须就某药物的安全性概况写出六段文字时，它无法靠记忆通关，只能把训练时未曾见过的材料重新组装成断言。正因如此，从业者把检索当作一种「正确性机制」：只要相关段落进入了上下文窗口，模型可发挥的编造空间就小了。然而这一直觉极少被明确表述为假设，更几乎从未与另一种解释同台检验——检索改变的是模型的注意力落点，而非它做出断言的意愿。",
+      "spans": [
+        {"text": "Long-form answering", "type": "term"},
+        {"text": "treat retrieval as a correctness mechanism", "type": "thesis"}
+      ],
+      "note": {
+        "function": "Framing the problem",
+        "role": "以行业共识开场，为全文树起一个待证伪的靶子；末句提前引入替代解释，为讨论部分的机制说明预留接口。",
+        "techniques": [
+          "先用 practitioners treat… 陈述实践共识，再指出它几乎从未被当作假设检验——这是「未经检验的共识」式开场，把举证责任顺势转移给对手。",
+          "末句自己先提出替代解释（注意力落点 vs 断言意愿），是漂亮的伏笔；代价是削弱了新颖性：读者可以反问，这个解释难道不是作者自己先给的？"
+        ],
+        "verdict": "论证强度 中强：靶子立得清楚，但「几乎从未被检验」属范围性断言，未给检索证据。"
+      }
+    },
+    {
+      "id": "p003",
+      "zh": "我们的主张是：检索并不使模型更真实，而是使模型更「锚定」。在锚定状态下，模型的断言会被拉向就近出现的文本，由此产生的错误并非随机，而是有结构的——它们聚集在那些出现在检索段落中、却并非该断言所指对象的实体周围。这一机制预测出一个具体特征：无据断言减少，错误归属增加——而这正是我们观察到的结果。",
+      "spans": [
+        {"text": "retrieval does not make a model more truthful; it makes a model more anchored", "type": "thesis"},
+        {"text": "Under anchoring, the model's claims are pulled toward whatever text is nearby", "type": "term"},
+        {"text": "fewer unsupported assertions, more misattributed ones", "type": "evidence"}
+      ],
+      "note": {
+        "function": "Stating the thesis",
+        "role": "全文论点句兼可证伪预测。Results 一节检验的正是这里许诺的「特征」，因此本段是整条论证链的枢纽。",
+        "techniques": [
+          "主要论证工作由一个重新描述完成（不是 A，而是 B），本身不携带证据——它把「收益有限」翻译成「机制不同」，从而绕开了「RAG 到底有没有用」这个更难打的正面战场。",
+          "强在把主张转成两个方向明确的可检验预测（fewer / more），这是好论证的设计；弱在 anchored 只是一个隐喻，全段没有给出操作化定义，后文只能靠两个比率间接支撑。"
+        ],
+        "verdict": "论证强度 强（结构）／中（概念）：预测清晰，但核心隐喻未被定义。"
+      }
+    },
+    {
+      "id": "p004",
+      "zh": "本文贡献有三。其一，我们把忠实度与归属拆开，并证明二者在检索条件下朝相反方向移动。其二，我们发布一个含 4,218 个问题的长文本问答基准，带有句子级引用标签。其三，我们识别出一种检索特有的错误模式，现有自动指标在结构上无法检出它，并量化了 RAG 已报告的收益中有多少只是这一盲区造成的假象。",
+      "spans": [
+        {"text": "we separate faithfulness from attribution", "type": "method"},
+        {"text": "4,218-question long-form benchmark with sentence-level citation labels", "type": "evidence"},
+        {"text": "how much of RAG's reported advantage is an artefact of that blind spot", "type": "thesis"}
+      ],
+      "note": {
+        "function": "Transition",
+        "role": "把前两段的论证转换成可交付物（指标拆分、数据集、错误模式），同时第三次重申「评测盲区」这条主线，为结论的工程建议铺路。",
+        "techniques": [
+          "三条贡献按「概念—资源—批判」排列，最后一条最有争议却放在末位，此时读者已被前两条说服，接受成本最低。",
+          "structurally unable to detect 是强断言，此处只是承诺、未给证明；若 Results 未能兑现，这句会成为全文最大的空头支票。"
+        ],
+        "verdict": "论证强度 中：贡献清单清晰，但第三条的证据要到第 4 节才落地。"
+      }
+    },
+    {
+      "id": "p005",
+      "zh": "既有研究把忠实度定义为「答案句子中被检索上下文所蕴含的比例」。这一指标便宜好用，也正是检索显得如此有效的原因：改写来源的句子得分高，凭空捏造来源的句子得分低。但它没有为中间情形留下位置——句子确实被某个检索文档所支持，却被归到了另一个文档名下。摘要生成领域的归属研究已在新闻语料上记录过这类失效，但据我们所知，它尚未在长文本问答的规模上被测量，也从未与忠实度联合评估。",
+      "spans": [
+        {"text": "measures faithfulness as the fraction of answer sentences entailed by the retrieved context", "type": "term"},
+        {"text": "the sentence is supported by some retrieved document but attributed to the wrong one", "type": "term"},
+        {"text": "never jointly with faithfulness", "type": "concession"}
+      ],
+      "note": {
+        "function": "Reviewing prior work",
+        "role": "界定两个关键术语（faithfulness / attribution），并指出既有指标的结构性空缺；这一段决定了后文为何必须引入第二个指标。",
+        "techniques": [
+          "用「指标能测什么／缺什么」的结构做文献批评，比逐篇罗列更有力：它把对手的方法变成自己论证的台阶。",
+          "the reason retrieval looks so effective 一句把方法缺陷与结论偏差直接连线，是本节最锋利也最需要证据的一句话——但此处只给了推理，没有引用任何复现研究。",
+          "to our knowledge… never jointly 是审慎的 novelty 声明，同时暗示作者检索范围有限，为审稿人留下了「你没读过某篇」的攻击口。"
+        ],
+        "verdict": "论证强度 强：概念拆解干净；novelty 声明的措辞比内容更值得注意。"
+      }
+    },
+    {
+      "id": "p006",
+      "zh": "我们评测三个指令微调生成模型（7B、13B、70B），设两种条件：闭卷，以及在一个 2,100 万段落语料的 BM25 索引上检索前 5 段作为增强。两种条件下的提示词、解码参数与答案长度均保持一致，唯一变量是是否注入检索上下文。每条生成句子的「无据内容」与「引用正确性」由两名受训标注员判定，分歧由第三人裁定；一致性达到较高水平（无据判定 Cohen's kappa 为 0.71，引用判定为 0.68）。",
+      "spans": [
+        {"text": "closed-book, and retrieval-augmented with the top-5 passages from a BM25 index", "type": "method"},
+        {"text": "Prompts, decoding parameters and answer length are held fixed across conditions", "type": "method"},
+        {"text": "Cohen's kappa = 0.71 for unsupported, 0.68 for citation", "type": "evidence"}
+      ],
+      "note": {
+        "function": "Methodology",
+        "role": "交代实验设计与标注流程，为第 4 节的两个比率提供合法性；控制变量的干净程度，决定读者是否相信「差异来自检索」。",
+        "techniques": [
+          "只改一个变量（是否注入上下文）并把其余参数逐一钉死，是本文可复现性最强的一段，也是抵御「差异另有原因」这一质疑的主要防线。",
+          "如实报告 κ=0.68 属诚实之举，但 0.68 处于「较好」区间的下沿，恰恰暗示引用判定本身边界模糊——而这正是全文的因变量。",
+          "top-5 与 BM25 都是单点选择，未做 k 与检索器的敏感性分析；若换成 dense retriever 效应是否同向，本文无法回答。"
+        ],
+        "verdict": "论证强度 强：设计干净；弱点在检索配置未做敏感性检验。"
+      }
+    },
+    {
+      "id": "p007",
+      "zh": "长文本答案使自动评分不可靠，因此本文所有核心数字均来自人工标注，LLM 评审仅作二次校验。该评审与人工标签在 89% 的句子上一致；其数据列于附录 C，且不用于支撑本文任何结论。问题抽样覆盖生物医学、法律、技术与常识四个领域，按其在语料中的出现频率配比，每个领域设 400 题下限。",
+      "spans": [
+        {"text": "we compute all headline numbers from the human annotation", "type": "method"},
+        {"text": "we report its numbers in Appendix C and do not use them in any claim", "type": "method"},
+        {"text": "89% of sentences", "type": "evidence"}
+      ],
+      "note": {
+        "function": "Methodology",
+        "role": "预先拆除「用 LLM 给自己打分」这一最容易被质疑的环节，同时交代抽样方式以支撑外部效度。",
+        "techniques": [
+          "把弱证据放进附录、只在正文使用强证据，并明确写出 do not use them in any claim——这是防守性写作的范例：主动划界比事后辩解便宜得多。",
+          "但抽样规则自身存在张力：按语料频率配比、同时给稀有领域设 400 题下限，等于人为抬高了法律与生物医学的权重；正文报告的是未加权的总体比率，加权后的效应量可能不同，作者未讨论。"
+        ],
+        "verdict": "论证强度 中强：方法自律可嘉；抽样加权问题被略过。"
+      }
+    },
+    {
+      "id": "p008",
+      "zh": "在每一个模型、每一个领域上，检索都把无据断言大致减半：闭卷条件下 18.4% 的句子至少含一处无据断言，检索条件下为 7.9%。改善幅度在生物医学问题上最大（14.2 个百分点），在法律问题上最小（6.1）。归属则朝相反方向移动。引用错误率从 2.1% 升至 11.6%，且增幅集中在超过四段的答案中——这类答案里有 26% 的引用句，其指向的文档并不包含该断言。聚合忠实度——最常被报告的那个数字——提升了 9.4 个百分点；而由领域专家判定的聚合正确性，只提升了 2.8。",
+      "spans": [
+        {"text": "18.4% of closed-book sentences contain at least one unsupported claim, against 7.9% with retrieval", "type": "evidence"},
+        {"text": "Citation error rises from 2.1% to 11.6%", "type": "evidence"},
+        {"text": "26% of cited sentences point to a document that does not contain the claim", "type": "evidence"},
+        {"text": "aggregate correctness, judged by domain experts, improves by only 2.8", "type": "evidence"}
+      ],
+      "note": {
+        "function": "Providing evidence",
+        "role": "全文证据中枢：用四个数字同时钉住「改善」与「恶化」两个方向，并把「指标涨了、目标没涨」这一落差量化。",
+        "techniques": [
+          "先给对己方最有利的数字（减半），再给相反方向的数字，读者因此不觉得自己被隐瞒——这是建立可信度最经济的手法。",
+          "faithfulness +9.4 与 correctness +2.8 的直接对照是全篇杀伤力最大的一处：它把争论从「RAG 有没有用」改成「我们一直在测错东西」，且难以用实现细节搪塞。",
+          "但 +2.8 只给点估计、未给置信区间，也未说明专家与标注员是否重叠；若区间宽到跨零，「几乎没有改善」这一核心判断就站不住。这是数据层最薄的一环。"
+        ],
+        "verdict": "论证强度 强（对比设计）／中（统计报告）：缺少不确定度。"
+      }
+    },
+    {
+      "id": "p009",
+      "zh": "一个自然的反对意见是：引用错误只是表面问题——答案仍被检索集所支持，只是挂了错误的标识符。我们直接检验了这一点。在移除引用、请专家对照完整检索集核验断言之后，仍有 61% 的误归属句子被判为缺乏支撑。可见这并非标签错误；模型是把两份文档融合成了一个它们都不支持的断言。第二种反对意见关乎规模：我们的语料只有英文，生成模型均为开放权重。我们接受这两点限制，同时指出：效应的方向——归属变差而忠实度变好——在我们的数据中并不随模型规模改变。",
+      "spans": [
+        {"text": "A natural objection is that citation errors are cosmetic", "type": "concession"},
+        {"text": "61% of the misattributed sentences were still judged unsupported", "type": "evidence"},
+        {"text": "The error is not a label error; the model has fused two documents into a claim neither of them makes", "type": "thesis"},
+        {"text": "We accept both limits", "type": "concession"}
+      ],
+      "note": {
+        "function": "Rebuttal",
+        "role": "同时处理两个最可能被提出的反对意见：一个用新证据驳倒，一个用范围限定让步。此段决定全文结论能否成立。",
+        "techniques": [
+          "先替对手把话说满（cosmetic），再用实验打掉，是标准的「先立强版本再击败」；比直接否认反对意见有效得多。",
+          "但 61% 检验的其实是「断言内容是否有据」，而非「引用本身是否只是标签错误」——它证明了一部分误归属背后有更深的内容错误，却未排除另有一部分确实只是贴错标签。严格的结论应是「不全属标签错误」，作者写成了「不是标签错误」。",
+          "对第二条反对意见采用 accept + scope 处理：诚实，但把外部效度问题原样留在了桌上（英文单语、开源模型、单一检索器）。"
+        ],
+        "verdict": "论证强度 中强：反驳有力但存在一处过度概括，让步处理诚实。"
+      }
+    },
+    {
+      "id": "p010",
+      "zh": "检索是一种锚定工具，而非核验的替代品。把检索与引用级别的检查配套使用的系统，能继承它的大部分收益；只报告忠实度的系统，则将持续输出「来源并不支持其断言」的答案。本文的实践建议狭窄而可检验：评估忠实度时同时评估归属；并把上升的引用错误率视为停线信号，而不是可以四舍五入的误差。",
+      "spans": [
+        {"text": "Retrieval is a tool for anchoring, not a substitute for verification", "type": "thesis"},
+        {"text": "score attribution whenever you score faithfulness", "type": "method"},
+        {"text": "treat a rising citation-error rate as a stop signal rather than a rounding error", "type": "method"}
+      ],
+      "note": {
+        "function": "Conclusion",
+        "role": "把机制主张收束为工程建议，并与开篇的「正确性机制」形成正面对撞——首尾两句是全篇最工整的一对。",
+        "techniques": [
+          "anchoring, not verification 回扣第 2 段的隐喻，形成闭环；结尾不复述数字，只给行动，是学术写作里常用的降调收束。",
+          "建议具体到可执行（同时打分、把引用错误率当停线信号），比「需要进一步研究」有力；但 will inherit most of its benefit 属外推——本文只测三种开源模型与英文语料，对闭源大模型与多语场景无证据。"
+        ],
+        "verdict": "论证强度 中强：收束有力，末句外推超出证据边界。"
+      }
+    }
+  ],
+  "outline": {
+    "skeleton": [
+      {"stage": "Question", "text": "把答案锚定在检索文档上，真的能让模型少说错吗？"},
+      {"stage": "Thesis", "text": "检索不提升真实性，而是把错误从「无据断言」迁移为「有据错配」。"},
+      {"stage": "Evidence", "text": "4,218 题、3 个模型：无据断言 18.4%→7.9%，引用错误 2.1%→11.6%。"},
+      {"stage": "Rebuttal", "text": "排除「引用错误只是标签问题」：61% 误归属句在全集核验下仍不成立。"},
+      {"stage": "Conclusion", "text": "评估忠实度必须同时评估归属，引用错误率应作停线信号。"}
+    ],
+    "thesis": "检索增强并不使模型更真实，而是把幻觉由「无据断言」重构为「有据错配」，因此只测忠实度的评测会系统性高估其收益。",
+    "strongest": "Results 中「忠实度 +9.4、专家判定正确性仅 +2.8」的对照：把指标与目标的落差直接量化，难以用实现细节解释。",
+    "weakest": "Discussion 以 61% 误归属句仍不成立来回应「只是标签错误」，实际检验的是内容错误而非标签错误，构成一处过度概括。"
+  }
+}

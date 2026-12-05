@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+.venv/
+venv/
+
+# PaperLens runtime artefacts
+report.html
+*.cache/
+.paperlens-cache/
+examples/shot-full.png
+
+# Local scratch (screenshots are committed, browser profiles are not)
+.chrome-prof*/
+.cp-*/
+.edge-prof/
+.cp-*/
+probe*.html
+probe*.png
+probe-dump.txt
+chrome.err.txt
+chrome.out.txt
+c.err.txt
+ua.html
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

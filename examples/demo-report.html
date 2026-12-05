@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retrieval Is Not an Antidote: How Retrieval-Augmented Generation Shifts Hallucination in Long-Form Answering · 文献批注报告</title>
+<meta name="generator" content="PaperLens">
+<meta name="description" content="Bilingual close-reading report: Retrieval Is Not an Antidote: How Retrieval-Augmented Generation Shifts Hallucination in Long-Form Answering">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=Noto+Serif+SC:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ==========================================================================
+   PaperLens report stylesheet
+   Palette: navy chrome + warm paper + five annotation inks.
+   Targets broad compatibility: no flex `gap` (Chrome <84), no color-mix(),
+   no :is()/:where(), no `inset`. Grid `gap` is fine (Chrome 66+).
+   ========================================================================== */
+
+:root {
+  --navy: #0e2540;
+  --navy-mid: #17364f;
+  --navy-soft: #2c4d68;
+  --paper: #fbf8f1;
+  --paper-deep: #f0ece2;
+  --paper-card: #fdfbf6;
+  --ink: #1b1b19;
+  --ink-soft: #4b4a45;
+  --ink-faint: #7a776e;
+  --rule: #ded6c6;
+  --rule-strong: #c8bda6;
+
+  --hl-thesis: #ffe89b;
+  --hi-thesis: #c99700;
+  --hl-term: #ffd8d2;
+  --hi-term: #c1483c;
+  --hl-evidence: #cfe4f8;
+  --hi-evidence: #2b6ca6;
+  --hl-concession: #cdead9;
+  --hi-concession: #2b7350;
+  --hl-method: #e1d6f5;
+  --hi-method: #67469f;
+
+  --sans: "IBM Plex Sans", "Inter", -apple-system, "Segoe UI", "PingFang SC",
+    "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --serif: "Lora", "Songti SC", "Source Han Serif SC", Georgia, "Times New Roman", serif;
+  --serif-zh: "Noto Serif SC", "Songti SC", "Source Han Serif SC", "SimSun", serif;
+
+  --shadow-sm: 0 1px 2px rgba(20, 30, 45, 0.06);
+  --shadow-md: 0 2px 10px rgba(20, 30, 45, 0.08);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ---------- reading progress ------------------------------------------- */
+#progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0;
+  background: linear-gradient(90deg, #d9b24c, #c1483c);
+  z-index: 60;
+  transition: width 0.12s linear;
+}
+
+/* ---------- masthead ---------------------------------------------------- */
+.masthead {
+  background: linear-gradient(160deg, #0b1c31 0%, var(--navy) 45%, #16385a 100%);
+  color: #f3eee2;
+  padding: 40px 0 30px;
+  position: relative;
+  overflow: hidden;
+}
+.masthead::after {
+  content: "";
+  position: absolute;
+  right: -10%;
+  bottom: -60%;
+  width: 520px;
+  height: 320px;
+  background: radial-gradient(circle at 60% 40%, rgba(217, 178, 76, 0.16), transparent 65%);
+  pointer-events: none;
+}
+.wrap {
+  width: 1280px;
+  max-width: calc(100% - 64px);
+  margin: 0 auto;
+  position: relative;
+}
+.eyebrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #b9c6d3;
+  margin-bottom: 16px;
+}
+.eyebrow > * { margin: 0 14px 6px 0; }
+.eyebrow .tag {
+  border: 1px solid rgba(217, 178, 76, 0.5);
+  color: #e8c979;
+  padding: 3px 9px;
+  border-radius: 3px;
+  letter-spacing: 0.1em;
+}
+.masthead h1 {
+  font-family: var(--serif);
+  font-size: clamp(26px, 3.1vw, 40px);
+  line-height: 1.28;
+  margin: 0 0 14px;
+  font-weight: 600;
+  max-width: 24em;
+  letter-spacing: -0.005em;
+}
+.byline {
+  font-size: 13.5px;
+  color: #a9b8c7;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.byline > * { margin: 0 22px 4px 0; }
+.byline b { color: #dfe7ee; font-weight: 500; margin-right: 3px; }
+.masthead-stats {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+}
+.stat {
+  background: rgba(255, 255, 255, 0.055);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 6px;
+  padding: 9px 14px;
+  min-width: 96px;
+  margin: 0 12px 12px 0;
+}
+.stat .n {
+  font-family: var(--serif);
+  font-size: 20px;
+  color: #f0d9a2;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.stat .k {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #93a6b7;
+}
+
+/* ---------- legend ------------------------------------------------------ */
+.legend {
+  background: #f4efe3;
+  border-bottom: 1px solid var(--rule);
+  padding: 13px 0 5px;
+}
+.legend-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.legend-title {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin: 0 12px 8px 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  font-size: 12.5px;
+  padding: 5px 11px 5px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--rule-strong);
+  background: #fffdf8;
+  color: var(--ink-soft);
+  cursor: pointer;
+  user-select: none;
+  margin: 0 9px 8px 0;
+  font-family: inherit;
+  line-height: 1.5;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, opacity 0.12s ease;
+}
+.chip:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+.chip .swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  background: var(--hl);
+  border-bottom: 1.5px solid var(--hi);
+  margin-right: 7px;
+  flex: 0 0 auto;
+}
+.chip .count {
+  font-size: 11px;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  margin-left: 6px;
+  flex: 0 0 auto;
+}
+.chip[aria-pressed="false"] { opacity: 0.4; }
+.legend-hint {
+  margin: 0 0 8px auto;
+  font-size: 11.5px;
+  color: var(--ink-faint);
+}
+
+/* ---------- section nav ------------------------------------------------- */
+.section-nav {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: rgba(251, 248, 241, 0.94);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--rule);
+  transition: box-shadow 0.2s ease;
+}
+.section-nav.is-stuck { box-shadow: 0 2px 12px rgba(20, 30, 45, 0.09); }
+.section-nav .wrap {
+  display: flex;
+  align-items: stretch;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.section-nav .wrap::-webkit-scrollbar { display: none; }
+.section-nav a {
+  flex: 0 0 auto;
+  padding: 12px 11px;
+  margin-right: 2px;
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  text-decoration: none;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+.section-nav a:hover { color: var(--ink); }
+.section-nav a.active {
+  color: var(--navy);
+  border-bottom-color: #c99700;
+  font-weight: 600;
+}
+.section-nav a .num {
+  font-family: var(--serif);
+  color: var(--rule-strong);
+  margin-right: 5px;
+}
+.section-nav a.active .num { color: #c99700; }
+.nav-endlinks {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  padding-left: 14px;
+}
+.nav-endlinks a { color: var(--navy-soft); }
+.nav-endlinks a + a { margin-left: 4px; }
+
+/* ---------- paper grid -------------------------------------------------- */
+main { padding: 34px 0 60px; }
+.paper-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.62fr) minmax(320px, 1fr);
+  grid-column-gap: 34px;
+  align-items: start;
+}
+.section-head {
+  grid-column: 1 / -1;
+  margin: 34px 0 6px;
+  scroll-margin-top: 84px;
+  border-top: 1px solid var(--rule);
+  padding-top: 18px;
+}
+.section-head:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.section-head h2 {
+  font-family: var(--serif);
+  font-size: 22px;
+  font-weight: 600;
+  margin: 0;
+  letter-spacing: -0.01em;
+  color: var(--navy);
+}
+.section-head h2 .num {
+  font-size: 13px;
+  color: #c99700;
+  letter-spacing: 0.08em;
+  margin-right: 10px;
+  vertical-align: 2px;
+}
+.section-head .sub {
+  font-size: 11.5px;
+  letter-spacing: 0.03em;
+  color: var(--ink-faint);
+  margin-top: 5px;
+}
+
+/* ---------- left column: source + translation -------------------------- */
+.para { padding: 18px 0 20px; border-bottom: 1px dashed var(--rule); }
+.para-head {
+  display: flex;
+  align-items: center;
+  margin-bottom: 9px;
+}
+.para-head > * + * { margin-left: 8px; }
+.pnum {
+  font-family: var(--serif);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--ink-faint);
+  border: 1px solid var(--rule-strong);
+  border-radius: 3px;
+  padding: 1px 6px;
+  font-variant-numeric: tabular-nums;
+  background: #fffdf8;
+}
+.para-head .hint {
+  font-size: 11px;
+  color: #b3ada0;
+  letter-spacing: 0.04em;
+}
+.en {
+  font-family: var(--serif);
+  font-size: 17.4px;
+  line-height: 1.86;
+  color: #23231f;
+  margin: 0 0 13px;
+  -webkit-hyphens: auto;
+  hyphens: auto;
+  text-align: justify;
+}
+.zh {
+  position: relative;
+  background: var(--paper-deep);
+  border-left: 2px solid #c9bda4;
+  border-radius: 0 4px 4px 0;
+  padding: 14px 16px 14px 17px;
+  font-family: var(--serif-zh);
+  font-size: 15.6px;
+  line-height: 1.95;
+  color: #33322d;
+  margin: 0 0 6px;
+  text-align: justify;
+}
+.zh::before {
+  content: "译文";
+  position: absolute;
+  top: 0;
+  right: 10px;
+  font-family: var(--sans);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  color: #b0a794;
+}
+
+/* highlighted spans */
+.hl {
+  background-color: var(--hl);
+  border-bottom: 1.5px solid var(--hi);
+  border-radius: 2px;
+  padding: 0.5px 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  cursor: help;
+  transition: background-color 0.15s ease;
+}
+.hl:hover { box-shadow: 0 1px 0 0 var(--hi) inset; }
+.hl[data-dim="thesis"] { --hl: var(--hl-thesis); --hi: var(--hi-thesis); }
+.hl[data-dim="term"] { --hl: var(--hl-term); --hi: var(--hi-term); }
+.hl[data-dim="evidence"] { --hl: var(--hl-evidence); --hi: var(--hi-evidence); }
+.hl[data-dim="concession"] { --hl: var(--hl-concession); --hi: var(--hi-concession); }
+.hl[data-dim="method"] { --hl: var(--hl-method); --hi: var(--hi-method); }
+
+body.dim-off-thesis .hl[data-dim="thesis"],
+body.dim-off-term .hl[data-dim="term"],
+body.dim-off-evidence .hl[data-dim="evidence"],
+body.dim-off-concession .hl[data-dim="concession"],
+body.dim-off-method .hl[data-dim="method"] {
+  background-color: transparent;
+  border-bottom-color: transparent;
+}
+
+/* ---------- right column: notes ---------------------------------------- */
+.note {
+  margin: 18px 0 0;
+  padding: 15px 16px 15px 17px;
+  background: var(--paper-card);
+  border-left: 4px solid var(--edge);
+  border-radius: 0 6px 6px 0;
+  box-shadow: var(--shadow-sm);
+  font-size: 13.4px;
+  line-height: 1.72;
+  transition: box-shadow 0.18s ease, transform 0.18s ease;
+}
+.note.is-linked {
+  box-shadow: var(--shadow-md);
+  transform: translateX(-2px);
+}
+/* each function reads as its own accent ink */
+.note[data-color="yellow"] { --edge: #c99700; --edge-soft: rgba(201, 151, 0, 0.32); --tint: #fff8e2; }
+.note[data-color="red"] { --edge: #c1483c; --edge-soft: rgba(193, 72, 60, 0.3); --tint: #fdf0ee; }
+.note[data-color="blue"] { --edge: #2b6ca6; --edge-soft: rgba(43, 108, 166, 0.3); --tint: #eef5fc; }
+.note[data-color="green"] { --edge: #2b7350; --edge-soft: rgba(43, 115, 80, 0.3); --tint: #eef7f1; }
+.note[data-color="purple"] { --edge: #67469f; --edge-soft: rgba(103, 70, 159, 0.3); --tint: #f4effc; }
+.note[data-color="navy"] { --edge: #2c4d68; --edge-soft: rgba(44, 77, 104, 0.3); --tint: #eef1f5; }
+
+.note-top {
+  display: flex;
+  align-items: center;
+  margin-bottom: 10px;
+}
+.fn-chip {
+  flex: 0 0 auto;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--edge);
+  background: var(--tint);
+  border: 1px solid var(--edge-soft);
+  padding: 2px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  margin-right: 8px;
+}
+.fn-en {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 10px;
+  color: #b0a99a;
+  letter-spacing: 0.03em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.note-row { display: flex; margin-top: 9px; }
+.note-row:first-of-type { margin-top: 0; }
+.note-label {
+  flex: 0 0 44px;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #a39b8b;
+  padding-top: 3px;
+}
+.note-body { flex: 1 1 auto; min-width: 0; color: #3a3730; }
+.note-body p { margin: 0; }
+.techniques {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.techniques li {
+  position: relative;
+  padding-left: 13px;
+  margin-bottom: 5px;
+}
+.techniques li:last-child { margin-bottom: 0; }
+.techniques li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--edge);
+  opacity: 0.7;
+}
+.verdict {
+  margin-top: 11px;
+  font-size: 12.2px;
+  color: #6b6455;
+  background: #f8f4ea;
+  border-left: 2px solid var(--edge-soft);
+  padding: 6px 9px;
+  border-radius: 0 3px 3px 0;
+}
+.verdict b { color: var(--edge); font-weight: 600; }
+
+/* ---------- outline / bottom summary ----------------------------------- */
+.outline {
+  margin-top: 56px;
+  background: #fffdf7;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  padding: 30px 30px 26px;
+  box-shadow: var(--shadow-sm);
+}
+.outline h2 {
+  font-family: var(--serif);
+  font-size: 21px;
+  margin: 0 0 5px;
+  color: var(--navy);
+}
+.outline .lede {
+  font-size: 12.5px;
+  color: var(--ink-faint);
+  margin: 0 0 22px;
+  letter-spacing: 0.02em;
+}
+.skeleton {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-column-gap: 10px;
+  position: relative;
+  margin-bottom: 26px;
+}
+.skeleton::before {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: 15px;
+  height: 1px;
+  background: repeating-linear-gradient(90deg, var(--rule-strong) 0 6px, transparent 6px 11px);
+}
+.stage {
+  position: relative;
+  padding-top: 34px;
+}
+.stage-dot {
+  position: absolute;
+  top: 6px;
+  left: 0;
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: var(--paper);
+  border: 2px solid var(--navy-soft);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 9px;
+  color: var(--navy);
+  font-weight: 700;
+}
+.stage:nth-child(2) .stage-dot { border-color: #c99700; }
+.stage:nth-child(3) .stage-dot { border-color: #2b6ca6; }
+.stage:nth-child(4) .stage-dot { border-color: #2b7350; }
+.stage:nth-child(5) .stage-dot { border-color: #67469f; }
+.stage-name {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 7px;
+}
+.stage-text {
+  font-size: 13px;
+  line-height: 1.68;
+  color: #33312b;
+  border-left: 2px solid var(--rule);
+  padding-left: 9px;
+}
+.claims {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr;
+  grid-column-gap: 14px;
+}
+.claim {
+  border-radius: 8px;
+  padding: 15px 17px;
+  background: #f8f4ea;
+  border: 1px solid var(--rule);
+}
+.claim.thesis { background: #fff8e2; border-color: #ead9a6; }
+.claim.strong { background: #eef7f1; border-color: #c4ddcd; }
+.claim.weak { background: #fdf0ee; border-color: #e8c7c1; }
+.claim .k {
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-faint);
+  margin-bottom: 8px;
+}
+.claim .v {
+  font-family: var(--serif-zh);
+  font-size: 14.6px;
+  line-height: 1.78;
+  color: #2c2a24;
+}
+
+/* ---------- footer ------------------------------------------------------ */
+.report-footer {
+  margin-top: 40px;
+  padding-top: 22px;
+  border-top: 1px solid var(--rule);
+  font-size: 11.5px;
+  color: var(--ink-faint);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.report-footer > * { margin: 0 22px 6px 0; }
+.report-footer .brand {
+  font-family: var(--serif);
+  color: var(--navy-soft);
+  letter-spacing: 0.02em;
+}
+.warnings {
+  margin: 18px 0 0;
+  padding: 12px 14px;
+  background: #fdf6e6;
+  border: 1px dashed #dcc58a;
+  border-radius: 6px;
+  font-size: 11.5px;
+  color: #7a6431;
+}
+.warnings summary { cursor: pointer; font-weight: 600; }
+.warnings ul { margin: 8px 0 0; padding-left: 18px; }
+
+/* ---------- responsive -------------------------------------------------- */
+@media (max-width: 1080px) {
+  .wrap { max-width: calc(100% - 40px); }
+  .paper-grid { grid-template-columns: minmax(0, 1fr); grid-column-gap: 0; }
+  .note { margin: 10px 0 22px; }
+  .skeleton { grid-template-columns: 1fr 1fr; }
+  .skeleton::before { display: none; }
+  .claims { grid-template-columns: 1fr; grid-row-gap: 12px; }
+  .legend-hint { display: none; }
+}
+@media (max-width: 620px) {
+  .masthead { padding: 26px 0 20px; }
+  .wrap { max-width: calc(100% - 28px); }
+  .masthead h1 { font-size: 23px; }
+  .en { font-size: 16.3px; line-height: 1.78; text-align: left; }
+  /* 窄屏取消中文两端对齐：拉丁术语会拉出大段空白 */
+  .zh { font-size: 15px; line-height: 1.9; padding: 12px 13px 13px 14px; text-align: left; }
+  .outline { padding: 22px 16px; }
+  .skeleton { grid-template-columns: 1fr; }
+  .note-label { flex-basis: 40px; }
+  .stat { min-width: 84px; }
+}
+
+/* ---------- print ------------------------------------------------------- */
+@media print {
+  #progress, .section-nav, .legend-hint, .legend { display: none; }
+  body { background: #fff; font-size: 10.5pt; color: #000; }
+  .masthead { background: #fff; color: #000; padding: 0 0 12px; }
+  .masthead h1 { color: #000; }
+  .byline, .eyebrow { color: #333; }
+  .byline b { color: #333; }
+  .stat { background: #fff; border-color: #ccc; }
+  .stat .n { color: #000; }
+  .paper-grid { display: block; }
+  .note { break-inside: avoid; box-shadow: none; margin-top: 6px; }
+  .para { break-inside: avoid; }
+  .zh { background: #f6f3ea; }
+  .hl { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .outline { break-before: page; }
+}
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="eyebrow">
+      <span class="tag">PaperLens · close reading</span>
+      <span>Academic Writing &amp; Argumentation · Close-reading assignment</span>
+      <span>生成于 2026-12-05 15:17</span>
+    </div>
+    <h1>Retrieval Is Not an Antidote: How Retrieval-Augmented Generation Shifts Hallucination in Long-Form Answering</h1>
+    <div class="byline">
+      <span><b>作者</b> A. Moreau, K. Ishida, L. Ferreira</span>
+      <span><b>来源</b> Demo paper · PaperLens example fixture</span>
+      <span><b>体例</b> 英中双语对照 · 逐段中文批注</span>
+    </div>
+    <div class="masthead-stats">
+        <div class="stat"><div class="n">10</div><div class="k">paragraphs</div></div>
+        <div class="stat"><div class="n">32</div><div class="k">highlights</div></div>
+        <div class="stat"><div class="n">7</div><div class="k">sections</div></div>
+        <div class="stat"><div class="n">100%</div><div class="k">span match</div></div>
+    </div>
+  </div>
+</header>
+
+<section class="legend">
+  <div class="wrap legend-inner">
+    <span class="legend-title">分析维度</span>
+      <button class="chip" data-dim="thesis" aria-pressed="true" style="--hl:var(--hl-thesis);--hi:var(--hi-thesis)"><span class="swatch"></span>核心论点<span class="count">6</span></button>
+      <button class="chip" data-dim="term" aria-pressed="true" style="--hl:var(--hl-term);--hi:var(--hi-term)"><span class="swatch"></span>关键概念<span class="count">5</span></button>
+      <button class="chip" data-dim="evidence" aria-pressed="true" style="--hl:var(--hl-evidence);--hi:var(--hi-evidence)"><span class="swatch"></span>实证证据<span class="count">11</span></button>
+      <button class="chip" data-dim="concession" aria-pressed="true" style="--hl:var(--hl-concession);--hi:var(--hi-concession)"><span class="swatch"></span>让步与反驳<span class="count">3</span></button>
+      <button class="chip" data-dim="method" aria-pressed="true" style="--hl:var(--hl-method);--hi:var(--hi-method)"><span class="swatch"></span>方法论说明<span class="count">7</span></button>
+    <span class="legend-hint">点击图例可隐藏该类高亮 · J / K 跳段</span>
+  </div>
+</section>
+
+<nav class="section-nav" id="sectionNav">
+  <div class="wrap">
+        <a href="#s1" data-target="s1">Abstract</a>
+        <a href="#s2" data-target="s2"><span class="num">1</span>Introduction</a>
+        <a href="#s3" data-target="s3"><span class="num">2</span>Related Work</a>
+        <a href="#s4" data-target="s4"><span class="num">3</span>Method</a>
+        <a href="#s5" data-target="s5"><span class="num">4</span>Results</a>
+        <a href="#s6" data-target="s6"><span class="num">5</span>Discussion</a>
+        <a href="#s7" data-target="s7"><span class="num">6</span>Conclusion</a>
+    <div class="nav-endlinks"><a href="#outline">总览 ↓</a></div>
+  </div>
+</nav>
+
+<main>
+  <div class="wrap">
+    <div class="paper-grid">
+    <header class="section-head" id="s1">
+      <h2>Abstract</h2>
+      <div class="sub">1 段 · 4 处标注 · close reading</div>
+    </header>
+    <article class="para" data-pid="p001">
+      <div class="para-head">
+        <span class="pnum">P001</span>
+        <span class="hint">原文 / English</span>
+      </div>
+      <p class="en" lang="en">Retrieval-augmented generation (RAG) is widely deployed on the assumption that grounding an answer in retrieved documents makes it less likely to be wrong. We test that assumption on long-form question answering, where answers span several paragraphs and draw on multiple sources. Across 4,218 questions and three open-weight generators, <mark class="hl" data-dim="evidence" title="实证证据">retrieval reduces unsupported claims by more than half</mark> — from 18.4% to 7.9% of sentences — but it simultaneously introduces a failure mode that lexical overlap metrics cannot see: <mark class="hl" data-dim="term" title="关键概念">answers that cite a real document for a claim that document does not make</mark>. <mark class="hl" data-dim="evidence" title="实证证据">Citation error rises from 2.1% to 11.6%</mark>. We argue that <mark class="hl" data-dim="thesis" title="核心论点">RAG relocates hallucination rather than removing it</mark>, and that evaluation suites which score faithfulness without scoring attribution will systematically overstate its benefit.</p>
+      <div class="zh" lang="zh-CN">检索增强生成（retrieval-augmented generation, RAG）的部署前提是：把答案锚定在检索到的文档上，模型就更不容易说错。本文在长文本问答场景下检验这一前提——这类任务的答案横跨数段、需要综合多个来源。在 4,218 个问题、三个开放权重生成模型上我们发现：检索使缺乏支撑的断言减少一半以上，占比由 18.4% 降至 7.9%；但它同时引入了一种词汇重叠类指标无法察觉的失效模式——答案为一个真实存在的文档标注了引用，而该文档并不支持这一断言。引用错误率则由 2.1% 升至 11.6%。我们认为，RAG 并非消除幻觉，而是把幻觉挪到了别处；因此，那些只评估忠实度、不评估归属（attribution）的评测体系，会系统性地高估它的收益。</div>
+    </article>
+      <aside class="note" data-color="navy" data-pid="p001">
+        <div class="note-top">
+          <span class="fn-chip">摘要 / 概览</span>
+          <span class="fn-en">Abstract / overview</span>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Role</div>
+          <div class="note-body"><p>全篇论证的压缩版：先立起领域前提，再用两个方向相反的数字撑开矛盾，最后给出机制性主张。读者在此已获得结论，后文的任务是证明而非揭示。</p></div>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Move</div>
+          <div class="note-body"><ul class="techniques"><li>关键动作是动词选择——用 relocates（迁移）替代 reduces（减少），一个词就把结论从「有效／无效」抬升到「机制改变」，这是摘要里最省力也最有效的框架设定。</li><li>两个比率（−10.5 与 +9.5 个百分点）并置而不加权，读者会自然感到「一好一坏」；但摘要未说明两个指标是否同量纲、能否相抵，这个省略为后文的论证强度留了余地。</li></ul></div>
+        </div>
+        <div class="verdict">论证强度 强：摘要即给出可证伪的经验结构，且主动暴露不利数据，可信度高。</div>
+      </aside>
+    <header class="section-head" id="s2">
+      <h2><span class="num">1</span>Introduction</h2>
+      <div class="sub">3 段 · 8 处标注 · close reading</div>
+    </header>
+    <article class="para" data-pid="p002">
+      <div class="para-head">
+        <span class="pnum">P002</span>
+        <span class="hint">原文 / English</span>
+      </div>
+      <p class="en" lang="en"><mark class="hl" data-dim="term" title="关键概念">Long-form answering</mark> is the setting where retrieval was expected to matter most. A model that must produce six paragraphs about, say, the safety profile of a drug cannot memorise its way through the task; it has to assemble claims from sources it did not see during training. Practitioners therefore <mark class="hl" data-dim="thesis" title="核心论点">treat retrieval as a correctness mechanism</mark>: if the passage is in the context window, the reasoning goes, the model has less room to invent. This intuition is rarely stated as a hypothesis, and almost never tested against an alternative explanation — that retrieval changes what a model attends to, without changing how willing it is to assert.</p>
+      <div class="zh" lang="zh-CN">长文本问答本是检索最被寄予厚望的场景。当模型必须就某药物的安全性概况写出六段文字时，它无法靠记忆通关，只能把训练时未曾见过的材料重新组装成断言。正因如此，从业者把检索当作一种「正确性机制」：只要相关段落进入了上下文窗口，模型可发挥的编造空间就小了。然而这一直觉极少被明确表述为假设，更几乎从未与另一种解释同台检验——检索改变的是模型的注意力落点，而非它做出断言的意愿。</div>
+    </article>
+      <aside class="note" data-color="yellow" data-pid="p002">
+        <div class="note-top">
+          <span class="fn-chip">引出问题</span>
+          <span class="fn-en">Framing the problem</span>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Role</div>
+          <div class="note-body"><p>以行业共识开场，为全文树起一个待证伪的靶子；末句提前引入替代解释，为讨论部分的机制说明预留接口。</p></div>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Move</div>
+          <div class="note-body"><ul class="techniques"><li>先用 practitioners treat… 陈述实践共识，再指出它几乎从未被当作假设检验——这是「未经检验的共识」式开场，把举证责任顺势转移给对手。</li><li>末句自己先提出替代解释（注意力落点 vs 断言意愿），是漂亮的伏笔；代价是削弱了新颖性：读者可以反问，这个解释难道不是作者自己先给的？</li></ul></div>
+        </div>
+        <div class="verdict">论证强度 中强：靶子立得清楚，但「几乎从未被检验」属范围性断言，未给检索证据。</div>
+      </aside>
+    <article class="para" data-pid="p003">
+      <div class="para-head">
+        <span class="pnum">P003</span>
+        <span class="hint">原文 / English</span>
+      </div>
+      <p class="en" lang="en">We argue that <mark class="hl" data-dim="thesis" title="核心论点">retrieval does not make a model more truthful; it makes a model more anchored</mark>. <mark class="hl" data-dim="term" title="关键概念">Under anchoring, the model's claims are pulled toward whatever text is nearby</mark>, and the resulting errors are not random but structured: they cluster around entities that appear in the retrieved passage but are not the subject of the claim. This predicts a specific signature — <mark class="hl" data-dim="evidence" title="实证证据">fewer unsupported assertions, more misattributed ones</mark> — which is what we observe.</p>
+      <div class="zh" lang="zh-CN">我们的主张是：检索并不使模型更真实，而是使模型更「锚定」。在锚定状态下，模型的断言会被拉向就近出现的文本，由此产生的错误并非随机，而是有结构的——它们聚集在那些出现在检索段落中、却并非该断言所指对象的实体周围。这一机制预测出一个具体特征：无据断言减少，错误归属增加——而这正是我们观察到的结果。</div>
+    </article>
+      <aside class="note" data-color="yellow" data-pid="p003">
+        <div class="note-top">
+          <span class="fn-chip">提出论点</span>
+          <span class="fn-en">Stating the thesis</span>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Role</div>
+          <div class="note-body"><p>全文论点句兼可证伪预测。Results 一节检验的正是这里许诺的「特征」，因此本段是整条论证链的枢纽。</p></div>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Move</div>
+          <div class="note-body"><ul class="techniques"><li>主要论证工作由一个重新描述完成（不是 A，而是 B），本身不携带证据——它把「收益有限」翻译成「机制不同」，从而绕开了「RAG 到底有没有用」这个更难打的正面战场。</li><li>强在把主张转成两个方向明确的可检验预测（fewer / more），这是好论证的设计；弱在 anchored 只是一个隐喻，全段没有给出操作化定义，后文只能靠两个比率间接支撑。</li></ul></div>
+        </div>
+        <div class="verdict">论证强度 强（结构）／中（概念）：预测清晰，但核心隐喻未被定义。</div>
+      </aside>
+    <article class="para" data-pid="p004">
+      <div class="para-head">
+        <span class="pnum">P004</span>
+        <span class="hint">原文 / English</span>
+      </div>
+      <p class="en" lang="en">Our contributions are threefold. First, <mark class="hl" data-dim="method" title="方法论说明">we separate faithfulness from attribution</mark> and show that they move in opposite directions under retrieval. Second, we release a <mark class="hl" data-dim="evidence" title="实证证据">4,218-question long-form benchmark with sentence-level citation labels</mark>. Third, we identify a retrieval-specific error pattern that current automatic metrics are structurally unable to detect, and we quantify <mark class="hl" data-dim="thesis" title="核心论点">how much of RAG's reported advantage is an artefact of that blind spot</mark>.</p>
+      <div class="zh" lang="zh-CN">本文贡献有三。其一，我们把忠实度与归属拆开，并证明二者在检索条件下朝相反方向移动。其二，我们发布一个含 4,218 个问题的长文本问答基准，带有句子级引用标签。其三，我们识别出一种检索特有的错误模式，现有自动指标在结构上无法检出它，并量化了 RAG 已报告的收益中有多少只是这一盲区造成的假象。</div>
+    </article>
+      <aside class="note" data-color="navy" data-pid="p004">
+        <div class="note-top">
+          <span class="fn-chip">过渡</span>
+          <span class="fn-en">Transition</span>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Role</div>
+          <div class="note-body"><p>把前两段的论证转换成可交付物（指标拆分、数据集、错误模式），同时第三次重申「评测盲区」这条主线，为结论的工程建议铺路。</p></div>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Move</div>
+          <div class="note-body"><ul class="techniques"><li>三条贡献按「概念—资源—批判」排列，最后一条最有争议却放在末位，此时读者已被前两条说服，接受成本最低。</li><li>structurally unable to detect 是强断言，此处只是承诺、未给证明；若 Results 未能兑现，这句会成为全文最大的空头支票。</li></ul></div>
+        </div>
+        <div class="verdict">论证强度 中：贡献清单清晰，但第三条的证据要到第 4 节才落地。</div>
+      </aside>
+    <header class="section-head" id="s3">
+      <h2><span class="num">2</span>Related Work</h2>
+      <div class="sub">1 段 · 3 处标注 · close reading</div>
+    </header>
+    <article class="para" data-pid="p005">
+      <div class="para-head">
+        <span class="pnum">P005</span>
+        <span class="hint">原文 / English</span>
+      </div>
+      <p class="en" lang="en">Prior work <mark class="hl" data-dim="term" title="关键概念">measures faithfulness as the fraction of answer sentences entailed by the retrieved context</mark>. This metric is useful and cheap, and it is the reason retrieval looks so effective: a sentence that paraphrases its source scores well, and a sentence that invents a source scores badly. What the metric does not have is a slot for the case in between, where <mark class="hl" data-dim="term" title="关键概念">the sentence is supported by some retrieved document but attributed to the wrong one</mark>. Attribution studies in summarisation have documented this failure for news articles, but to our knowledge it has not been measured at long-form QA scale, and <mark class="hl" data-dim="concession" title="让步与反驳">never jointly with faithfulness</mark>.</p>
+      <div class="zh" lang="zh-CN">既有研究把忠实度定义为「答案句子中被检索上下文所蕴含的比例」。这一指标便宜好用，也正是检索显得如此有效的原因：改写来源的句子得分高，凭空捏造来源的句子得分低。但它没有为中间情形留下位置——句子确实被某个检索文档所支持，却被归到了另一个文档名下。摘要生成领域的归属研究已在新闻语料上记录过这类失效，但据我们所知，它尚未在长文本问答的规模上被测量，也从未与忠实度联合评估。</div>
+    </article>
+      <aside class="note" data-color="red" data-pid="p005">
+        <div class="note-top">
+          <span class="fn-chip">文献回顾</span>
+          <span class="fn-en">Reviewing prior work</span>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Role</div>
+          <div class="note-body"><p>界定两个关键术语（faithfulness / attribution），并指出既有指标的结构性空缺；这一段决定了后文为何必须引入第二个指标。</p></div>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Move</div>
+          <div class="note-body"><ul class="techniques"><li>用「指标能测什么／缺什么」的结构做文献批评，比逐篇罗列更有力：它把对手的方法变成自己论证的台阶。</li><li>the reason retrieval looks so effective 一句把方法缺陷与结论偏差直接连线，是本节最锋利也最需要证据的一句话——但此处只给了推理，没有引用任何复现研究。</li><li>to our knowledge… never jointly 是审慎的 novelty 声明，同时暗示作者检索范围有限，为审稿人留下了「你没读过某篇」的攻击口。</li></ul></div>
+        </div>
+        <div class="verdict">论证强度 强：概念拆解干净；novelty 声明的措辞比内容更值得注意。</div>
+      </aside>
+    <header class="section-head" id="s4">
+      <h2><span class="num">3</span>Method</h2>
+      <div class="sub">2 段 · 6 处标注 · close reading</div>
+    </header>
+    <article class="para" data-pid="p006">
+      <div class="para-head">
+        <span class="pnum">P006</span>
+        <span class="hint">原文 / English</span>
+      </div>
+      <p class="en" lang="en">We evaluate three instruction-tuned generators (7B, 13B, 70B) under two conditions: <mark class="hl" data-dim="method" title="方法论说明">closed-book, and retrieval-augmented with the top-5 passages from a BM25 index</mark> over a 21M-passage corpus. <mark class="hl" data-dim="method" title="方法论说明">Prompts, decoding parameters and answer length are held fixed across conditions</mark>; only the presence of retrieved context varies. Each generated sentence is annotated for unsupported content and for citation correctness by two trained annotators, with disagreements resolved by a third; agreement is substantial (<mark class="hl" data-dim="evidence" title="实证证据">Cohen's kappa = 0.71 for unsupported, 0.68 for citation</mark>).</p>
+      <div class="zh" lang="zh-CN">我们评测三个指令微调生成模型（7B、13B、70B），设两种条件：闭卷，以及在一个 2,100 万段落语料的 BM25 索引上检索前 5 段作为增强。两种条件下的提示词、解码参数与答案长度均保持一致，唯一变量是是否注入检索上下文。每条生成句子的「无据内容」与「引用正确性」由两名受训标注员判定，分歧由第三人裁定；一致性达到较高水平（无据判定 Cohen's kappa 为 0.71，引用判定为 0.68）。</div>
+    </article>
+      <aside class="note" data-color="purple" data-pid="p006">
+        <div class="note-top">
+          <span class="fn-chip">方法说明</span>
+          <span class="fn-en">Methodology</span>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Role</div>
+          <div class="note-body"><p>交代实验设计与标注流程，为第 4 节的两个比率提供合法性；控制变量的干净程度，决定读者是否相信「差异来自检索」。</p></div>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Move</div>
+          <div class="note-body"><ul class="techniques"><li>只改一个变量（是否注入上下文）并把其余参数逐一钉死，是本文可复现性最强的一段，也是抵御「差异另有原因」这一质疑的主要防线。</li><li>如实报告 κ=0.68 属诚实之举，但 0.68 处于「较好」区间的下沿，恰恰暗示引用判定本身边界模糊——而这正是全文的因变量。</li><li>top-5 与 BM25 都是单点选择，未做 k 与检索器的敏感性分析；若换成 dense retriever 效应是否同向，本文无法回答。</li></ul></div>
+        </div>
+        <div class="verdict">论证强度 强：设计干净；弱点在检索配置未做敏感性检验。</div>
+      </aside>
+    <article class="para" data-pid="p007">
+      <div class="para-head">
+        <span class="pnum">P007</span>
+        <span class="hint">原文 / English</span>
+      </div>
+      <p class="en" lang="en">Long-form answers make automatic scoring unreliable, so <mark class="hl" data-dim="method" title="方法论说明">we compute all headline numbers from the human annotation</mark> and use an LLM judge only as a secondary check. The judge agrees with human labels on <mark class="hl" data-dim="evidence" title="实证证据">89% of sentences</mark>; <mark class="hl" data-dim="method" title="方法论说明">we report its numbers in Appendix C and do not use them in any claim</mark>. Questions were sampled to cover four domains (biomedical, legal, technical, and general knowledge) in proportion to their frequency in the corpus, with a floor of 400 questions per domain.</p>
+      <div class="zh" lang="zh-CN">长文本答案使自动评分不可靠，因此本文所有核心数字均来自人工标注，LLM 评审仅作二次校验。该评审与人工标签在 89% 的句子上一致；其数据列于附录 C，且不用于支撑本文任何结论。问题抽样覆盖生物医学、法律、技术与常识四个领域，按其在语料中的出现频率配比，每个领域设 400 题下限。</div>
+    </article>
+      <aside class="note" data-color="purple" data-pid="p007">
+        <div class="note-top">
+          <span class="fn-chip">方法说明</span>
+          <span class="fn-en">Methodology</span>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Role</div>
+          <div class="note-body"><p>预先拆除「用 LLM 给自己打分」这一最容易被质疑的环节，同时交代抽样方式以支撑外部效度。</p></div>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Move</div>
+          <div class="note-body"><ul class="techniques"><li>把弱证据放进附录、只在正文使用强证据，并明确写出 do not use them in any claim——这是防守性写作的范例：主动划界比事后辩解便宜得多。</li><li>但抽样规则自身存在张力：按语料频率配比、同时给稀有领域设 400 题下限，等于人为抬高了法律与生物医学的权重；正文报告的是未加权的总体比率，加权后的效应量可能不同，作者未讨论。</li></ul></div>
+        </div>
+        <div class="verdict">论证强度 中强：方法自律可嘉；抽样加权问题被略过。</div>
+      </aside>
+    <header class="section-head" id="s5">
+      <h2><span class="num">4</span>Results</h2>
+      <div class="sub">1 段 · 4 处标注 · close reading</div>
+    </header>
+    <article class="para" data-pid="p008">
+      <div class="para-head">
+        <span class="pnum">P008</span>
+        <span class="hint">原文 / English</span>
+      </div>
+      <p class="en" lang="en">Retrieval roughly halves unsupported claims in every model and every domain: <mark class="hl" data-dim="evidence" title="实证证据">18.4% of closed-book sentences contain at least one unsupported claim, against 7.9% with retrieval</mark>. The improvement is largest in biomedical questions (14.2 points) and smallest in legal questions (6.1). Attribution moves the other way. <mark class="hl" data-dim="evidence" title="实证证据">Citation error rises from 2.1% to 11.6%</mark>, and the increase is concentrated in answers longer than four paragraphs, where <mark class="hl" data-dim="evidence" title="实证证据">26% of cited sentences point to a document that does not contain the claim</mark>. Aggregate faithfulness — the number most commonly reported — improves by 9.4 points; <mark class="hl" data-dim="evidence" title="实证证据">aggregate correctness, judged by domain experts, improves by only 2.8</mark>.</p>
+      <div class="zh" lang="zh-CN">在每一个模型、每一个领域上，检索都把无据断言大致减半：闭卷条件下 18.4% 的句子至少含一处无据断言，检索条件下为 7.9%。改善幅度在生物医学问题上最大（14.2 个百分点），在法律问题上最小（6.1）。归属则朝相反方向移动。引用错误率从 2.1% 升至 11.6%，且增幅集中在超过四段的答案中——这类答案里有 26% 的引用句，其指向的文档并不包含该断言。聚合忠实度——最常被报告的那个数字——提升了 9.4 个百分点；而由领域专家判定的聚合正确性，只提升了 2.8。</div>
+    </article>
+      <aside class="note" data-color="blue" data-pid="p008">
+        <div class="note-top">
+          <span class="fn-chip">提供证据</span>
+          <span class="fn-en">Providing evidence</span>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Role</div>
+          <div class="note-body"><p>全文证据中枢：用四个数字同时钉住「改善」与「恶化」两个方向，并把「指标涨了、目标没涨」这一落差量化。</p></div>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Move</div>
+          <div class="note-body"><ul class="techniques"><li>先给对己方最有利的数字（减半），再给相反方向的数字，读者因此不觉得自己被隐瞒——这是建立可信度最经济的手法。</li><li>faithfulness +9.4 与 correctness +2.8 的直接对照是全篇杀伤力最大的一处：它把争论从「RAG 有没有用」改成「我们一直在测错东西」，且难以用实现细节搪塞。</li><li>但 +2.8 只给点估计、未给置信区间，也未说明专家与标注员是否重叠；若区间宽到跨零，「几乎没有改善」这一核心判断就站不住。这是数据层最薄的一环。</li></ul></div>
+        </div>
+        <div class="verdict">论证强度 强（对比设计）／中（统计报告）：缺少不确定度。</div>
+      </aside>
+    <header class="section-head" id="s6">
+      <h2><span class="num">5</span>Discussion</h2>
+      <div class="sub">1 段 · 4 处标注 · close reading</div>
+    </header>
+    <article class="para" data-pid="p009">
+      <div class="para-head">
+        <span class="pnum">P009</span>
+        <span class="hint">原文 / English</span>
+      </div>
+      <p class="en" lang="en"><mark class="hl" data-dim="concession" title="让步与反驳">A natural objection is that citation errors are cosmetic</mark>: the answer is still supported by the retrieved set, just labelled with the wrong identifier. We tested this directly. When we removed the citation and asked experts to verify the claim against the full retrieved set, <mark class="hl" data-dim="evidence" title="实证证据">61% of the misattributed sentences were still judged unsupported</mark>. <mark class="hl" data-dim="thesis" title="核心论点">The error is not a label error; the model has fused two documents into a claim neither of them makes</mark>. A second objection concerns scale: our corpus is English-only and our generators are open-weight. <mark class="hl" data-dim="concession" title="让步与反驳">We accept both limits</mark>, and we note that the direction of the effect — attribution degrading while faithfulness improves — does not depend on model size in our data.</p>
+      <div class="zh" lang="zh-CN">一个自然的反对意见是：引用错误只是表面问题——答案仍被检索集所支持，只是挂了错误的标识符。我们直接检验了这一点。在移除引用、请专家对照完整检索集核验断言之后，仍有 61% 的误归属句子被判为缺乏支撑。可见这并非标签错误；模型是把两份文档融合成了一个它们都不支持的断言。第二种反对意见关乎规模：我们的语料只有英文，生成模型均为开放权重。我们接受这两点限制，同时指出：效应的方向——归属变差而忠实度变好——在我们的数据中并不随模型规模改变。</div>
+    </article>
+      <aside class="note" data-color="green" data-pid="p009">
+        <div class="note-top">
+          <span class="fn-chip">反驳异议</span>
+          <span class="fn-en">Rebuttal</span>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Role</div>
+          <div class="note-body"><p>同时处理两个最可能被提出的反对意见：一个用新证据驳倒，一个用范围限定让步。此段决定全文结论能否成立。</p></div>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Move</div>
+          <div class="note-body"><ul class="techniques"><li>先替对手把话说满（cosmetic），再用实验打掉，是标准的「先立强版本再击败」；比直接否认反对意见有效得多。</li><li>但 61% 检验的其实是「断言内容是否有据」，而非「引用本身是否只是标签错误」——它证明了一部分误归属背后有更深的内容错误，却未排除另有一部分确实只是贴错标签。严格的结论应是「不全属标签错误」，作者写成了「不是标签错误」。</li><li>对第二条反对意见采用 accept + scope 处理：诚实，但把外部效度问题原样留在了桌上（英文单语、开源模型、单一检索器）。</li></ul></div>
+        </div>
+        <div class="verdict">论证强度 中强：反驳有力但存在一处过度概括，让步处理诚实。</div>
+      </aside>
+    <header class="section-head" id="s7">
+      <h2><span class="num">6</span>Conclusion</h2>
+      <div class="sub">1 段 · 3 处标注 · close reading</div>
+    </header>
+    <article class="para" data-pid="p010">
+      <div class="para-head">
+        <span class="pnum">P010</span>
+        <span class="hint">原文 / English</span>
+      </div>
+      <p class="en" lang="en"><mark class="hl" data-dim="thesis" title="核心论点">Retrieval is a tool for anchoring, not a substitute for verification</mark>. Systems that pair retrieval with citation-level checks will inherit most of its benefit; systems that report faithfulness alone will keep shipping answers whose sources do not say what the answer claims. The practical recommendation is narrow and testable: <mark class="hl" data-dim="method" title="方法论说明">score attribution whenever you score faithfulness</mark>, and <mark class="hl" data-dim="method" title="方法论说明">treat a rising citation-error rate as a stop signal rather than a rounding error</mark>.</p>
+      <div class="zh" lang="zh-CN">检索是一种锚定工具，而非核验的替代品。把检索与引用级别的检查配套使用的系统，能继承它的大部分收益；只报告忠实度的系统，则将持续输出「来源并不支持其断言」的答案。本文的实践建议狭窄而可检验：评估忠实度时同时评估归属；并把上升的引用错误率视为停线信号，而不是可以四舍五入的误差。</div>
+    </article>
+      <aside class="note" data-color="yellow" data-pid="p010">
+        <div class="note-top">
+          <span class="fn-chip">总结</span>
+          <span class="fn-en">Conclusion</span>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Role</div>
+          <div class="note-body"><p>把机制主张收束为工程建议，并与开篇的「正确性机制」形成正面对撞——首尾两句是全篇最工整的一对。</p></div>
+        </div>
+        <div class="note-row">
+          <div class="note-label">Move</div>
+          <div class="note-body"><ul class="techniques"><li>anchoring, not verification 回扣第 2 段的隐喻，形成闭环；结尾不复述数字，只给行动，是学术写作里常用的降调收束。</li><li>建议具体到可执行（同时打分、把引用错误率当停线信号），比「需要进一步研究」有力；但 will inherit most of its benefit 属外推——本文只测三种开源模型与英文语料，对闭源大模型与多语场景无证据。</li></ul></div>
+        </div>
+        <div class="verdict">论证强度 中强：收束有力，末句外推超出证据边界。</div>
+      </aside>
+    </div>
+  <section class="outline" id="outline">
+    <h2>论证结构总览</h2>
+    <p class="lede">问题 → 论点 → 证据 → 反驳 → 结论</p>
+    <div class="skeleton">
+        <div class="stage">
+          <span class="stage-dot">1</span>
+          <div class="stage-name">Question · 问题</div>
+          <div class="stage-text">把答案锚定在检索文档上，真的能让模型少说错吗？</div>
+        </div>
+        <div class="stage">
+          <span class="stage-dot">2</span>
+          <div class="stage-name">Thesis · 论点</div>
+          <div class="stage-text">检索不提升真实性，而是把错误从「无据断言」迁移为「有据错配」。</div>
+        </div>
+        <div class="stage">
+          <span class="stage-dot">3</span>
+          <div class="stage-name">Evidence · 证据</div>
+          <div class="stage-text">4,218 题、3 个模型：无据断言 18.4%→7.9%，引用错误 2.1%→11.6%。</div>
+        </div>
+        <div class="stage">
+          <span class="stage-dot">4</span>
+          <div class="stage-name">Rebuttal · 反驳</div>
+          <div class="stage-text">排除「引用错误只是标签问题」：61% 误归属句在全集核验下仍不成立。</div>
+        </div>
+        <div class="stage">
+          <span class="stage-dot">5</span>
+          <div class="stage-name">Conclusion · 结论</div>
+          <div class="stage-text">评估忠实度必须同时评估归属，引用错误率应作停线信号。</div>
+        </div>
+    </div>
+    <div class="claims">
+      <div class="claim thesis">
+        <div class="k">核心主张 / one-sentence thesis</div>
+        <div class="v">检索增强并不使模型更真实，而是把幻觉由「无据断言」重构为「有据错配」，因此只测忠实度的评测会系统性高估其收益。</div>
+      </div>
+      <div class="claim strong">
+        <div class="k">论证最强处 / strongest link</div>
+        <div class="v">Results 中「忠实度 +9.4、专家判定正确性仅 +2.8」的对照：把指标与目标的落差直接量化，难以用实现细节解释。</div>
+      </div>
+      <div class="claim weak">
+        <div class="k">论证最弱处 / weakest link</div>
+        <div class="v">Discussion 以 61% 误归属句仍不成立来回应「只是标签错误」，实际检验的是内容错误而非标签错误，构成一处过度概括。</div>
+      </div>
+    </div>
+  </section>
+
+    <footer class="report-footer">
+      <span class="brand">PaperLens</span>
+      <span>原文 917 词 · 10 段 · 32 处标注</span>
+      <span>model: demo fixture</span>
+      <span>source: demo_paper.md</span>
+    </footer>
+  </div>
+</main>
+
+<script>
+/* PaperLens report behaviour: progress bar, sticky nav, legend filters,
+   paragraph↔note linkage. No dependencies, no build step. */
+(function () {
+  "use strict";
+
+  var body = document.body;
+  var progress = document.getElementById("progress");
+  var nav = document.getElementById("sectionNav");
+  var navLinks = Array.prototype.slice.call(
+    document.querySelectorAll("#sectionNav a[data-target]")
+  );
+  var heads = Array.prototype.slice.call(document.querySelectorAll(".section-head"));
+
+  /* ---- reading progress ------------------------------------------------ */
+  function onScroll() {
+    var h = document.documentElement;
+    var max = h.scrollHeight - h.clientHeight;
+    var pct = max > 0 ? (h.scrollTop / max) * 100 : 0;
+    if (progress) progress.style.width = pct.toFixed(2) + "%";
+
+    if (nav) nav.classList.toggle("is-stuck", h.scrollTop > 8);
+
+    // active section: last heading whose top passed the sticky bar
+    var line = 110;
+    var current = null;
+    heads.forEach(function (head) {
+      if (head.getBoundingClientRect().top <= line) current = head;
+    });
+    navLinks.forEach(function (a) {
+      a.classList.toggle(
+        "active",
+        !!current && a.getAttribute("data-target") === current.id
+      );
+    });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  onScroll();
+
+  /* ---- legend filters -------------------------------------------------- */
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".chip[data-dim]"));
+  chips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      var dim = chip.getAttribute("data-dim");
+      var on = chip.getAttribute("aria-pressed") !== "false";
+      chip.setAttribute("aria-pressed", on ? "false" : "true");
+      body.classList.toggle("dim-off-" + dim, on);
+    });
+  });
+
+  /* ---- paragraph ↔ note linkage --------------------------------------- */
+  var pairs = Array.prototype.slice.call(document.querySelectorAll("[data-pid]"));
+  var byPid = {};
+  pairs.forEach(function (el) {
+    var pid = el.getAttribute("data-pid");
+    (byPid[pid] = byPid[pid] || []).push(el);
+  });
+  pairs.forEach(function (el) {
+    el.addEventListener("mouseenter", function () {
+      (byPid[el.getAttribute("data-pid")] || []).forEach(function (m) {
+        m.classList.add("is-linked");
+      });
+    });
+    el.addEventListener("mouseleave", function () {
+      (byPid[el.getAttribute("data-pid")] || []).forEach(function (m) {
+        m.classList.remove("is-linked");
+      });
+    });
+  });
+
+  /* ---- keyboard: j/k to move between paragraphs ------------------------ */
+  var paras = Array.prototype.slice.call(document.querySelectorAll(".para"));
+  var cursor = -1;
+  document.addEventListener("keydown", function (ev) {
+    if (ev.target && /input|textarea/i.test(ev.target.tagName)) return;
+    if (ev.key !== "j" && ev.key !== "k") return;
+    cursor += ev.key === "j" ? 1 : -1;
+    cursor = Math.max(0, Math.min(paras.length - 1, cursor));
+    var target = paras[cursor];
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+})();
+
+</script>
+</body>
+</html>
