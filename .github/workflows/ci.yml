@@ -19,6 +19,15 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
         python: ["3.9", "3.12"]
+        # setup-python cannot reliably provision the 3.9 toolchain on the
+        # ubuntu-24.04 image ("latest"), so the oldest supported interpreter is
+        # pinned to the 22.04 image instead. Coverage of 3.9 is unchanged.
+        exclude:
+          - os: ubuntu-latest
+            python: "3.9"
+        include:
+          - os: ubuntu-22.04
+            python: "3.9"
 
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +35,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python }}
-          cache: pip
 
       - name: Install
         run: |
