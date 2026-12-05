@@ -41,7 +41,7 @@ The five dimensions:
 ## Quickstart
 
 ```bash
-git clone https://github.com/yourname/paperlens.git
+git clone https://github.com/jimihua1014/paperlens.git
 cd paperlens
 pip install -e .            # core: standard library only
 pip install -e ".[pdf]"     # + PyMuPDF, needed only for .pdf input

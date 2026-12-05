@@ -44,16 +44,17 @@ dev = ["pymupdf>=1.23"]
 paperlens = "paperlens.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/yourname/paperlens"
-Issues = "https://github.com/yourname/paperlens/issues"
-Changelog = "https://github.com/yourname/paperlens/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/jimihua1014/paperlens"
+Issues = "https://github.com/jimihua1014/paperlens/issues"
+Changelog = "https://github.com/jimihua1014/paperlens/blob/main/CHANGELOG.md"
 
 [tool.hatch.build.targets.wheel]
+# templates/ and fixtures/ live inside the package directory, so selecting the
+# package is enough: hatchling ships every file under it. Do NOT add a
+# force-include entry for those directories — it makes hatchling try to add the
+# same file to the archive twice and the wheel build dies with
+#   ValueError: A second file is being added to the wheel archive at the same path
 packages = ["src/paperlens"]
-
-[tool.hatch.build.targets.wheel.force-include]
-"src/paperlens/templates" = "paperlens/templates"
-"src/paperlens/fixtures" = "paperlens/fixtures"
 
 [tool.hatch.build.targets.sdist]
 include = [

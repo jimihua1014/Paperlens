@@ -42,7 +42,7 @@ PaperLens 读一篇学术论文，然后产出一个自包含的 `.html` 页面�
 ## 快速开始
 
 ```bash
-git clone https://github.com/yourname/paperlens.git
+git clone https://github.com/jimihua1014/paperlens.git
 cd paperlens
 pip install -e .            # 核心：只用标准库
 pip install -e ".[pdf]"     # 需要读 PDF 时再加 PyMuPDF

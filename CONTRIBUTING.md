@@ -8,7 +8,7 @@ honest are the most welcome.
 ## Setup
 
 ```bash
-git clone https://github.com/yourname/paperlens.git
+git clone https://github.com/jimihua1014/paperlens.git
 cd paperlens
 pip install -e ".[pdf,dev]"
 
