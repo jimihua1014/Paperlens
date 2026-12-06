@@ -137,6 +137,7 @@ class AnnotateOptions:
     batch_size: int = MAX_PARAGRAPHS_PER_BATCH
     words_per_batch: int = MAX_WORDS_PER_BATCH
     cache_dir: Path | None = None
+    use_cache: bool = True
     courses: str = ""
     language: str = "zh"
     verbose: bool = True
@@ -226,14 +227,28 @@ def resolve_overlaps(spans: Sequence[Span]) -> list[Span]:
 # Cache
 # ---------------------------------------------------------------------------
 class Cache:
-    def __init__(self, directory: Path | None) -> None:
-        self.dir = directory or Path.home() / ".cache" / "paperlens"
-        self.dir.mkdir(parents=True, exist_ok=True)
+    """On-disk memo of batch answers.
+
+    ``enabled=False`` must really disable IO — otherwise ``--no-cache`` silently
+    keeps reading the default cache directory and users get stale annotations
+    with no way to tell why. ``cache_dir=None`` therefore means "use the default
+    location", while ``enabled=False`` means "do not use a cache at all".
+    """
+
+    def __init__(self, directory: Path | None, enabled: bool = True) -> None:
+        self.enabled = enabled
+        self.dir: Path | None = None
+        if enabled:
+            self.dir = directory or Path.home() / ".cache" / "paperlens"
+            self.dir.mkdir(parents=True, exist_ok=True)
 
     def _path(self, key: str) -> Path:
+        assert self.dir is not None
         return self.dir / f"{key}.json"
 
     def get(self, key: str) -> dict | None:
+        if not self.enabled:
+            return None
         p = self._path(key)
         if p.exists():
             try:
@@ -243,6 +258,8 @@ class Cache:
         return None
 
     def set(self, key: str, value: dict) -> None:
+        if not self.enabled:
+            return
         self._path(key).write_text(
             json.dumps(value, ensure_ascii=False, indent=1), encoding="utf-8"
         )
@@ -337,7 +354,7 @@ def annotate(
 def _annotate_with_llm(
     report: Report, flat: list[Paragraph], client: LLMClient, options: AnnotateOptions
 ) -> None:
-    cache = Cache(options.cache_dir)
+    cache = Cache(options.cache_dir, enabled=options.use_cache)
     glossary: dict[str, str] = {}
     total_batches = sum(
         1 for _ in _batches(flat, options.batch_size, options.words_per_batch)
@@ -347,7 +364,7 @@ def _annotate_with_llm(
     for batch in _batches(flat, options.batch_size, options.words_per_batch):
         done += 1
         key = content_hash(
-            "v1", client.provider.model, "\n".join(p.en for p in batch)
+            "v2", client.provider.model, "\n".join(p.en for p in batch)
         )
         cached = cache.get(key)
         if cached:
@@ -372,7 +389,11 @@ def _annotate_with_llm(
                 raise
             except Exception as exc:  # noqa: BLE001
                 raise LLMError(f"Batch {done} failed: {exc}") from exc
-            cache.set(key, result)
+            # Never memoise an empty answer: a single malformed response would
+            # otherwise be replayed from disk on every later run, making the
+            # report permanently empty with no visible cause.
+            if result.get("paragraphs"):
+                cache.set(key, result)
             if options.verbose:
                 print(f"  [{done}/{total_batches}] annotated {len(batch)} paragraphs")
 

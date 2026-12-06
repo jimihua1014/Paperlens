@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- `--no-cache` now really disables the cache. Previously `Cache` read
+  `cache_dir=None` as "use the default directory", so a stale batch could be
+  replayed even when the user explicitly asked for fresh annotations.
+- An empty model answer (`{"paragraphs": []}`) is no longer written to the
+  cache. One malformed response used to poison the cache permanently, and every
+  later run produced a report with no highlights and no visible cause. The
+  cache key also moved to `v2`, so affected entries are ignored.
+- Added regression tests for both behaviours (`tests/test_cache.py`).
+
 ## [0.1.0] — 2026-12-05
 
 First public release. The pipeline runs end to end: paper in, single-file HTML

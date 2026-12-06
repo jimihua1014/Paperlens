@@ -56,7 +56,8 @@ def cmd_build(args: argparse.Namespace) -> int:
             None,
             AnnotateOptions(
                 courses=args.course,
-                cache_dir=None if args.no_cache else args.cache_dir,
+                cache_dir=args.cache_dir,
+                use_cache=not args.no_cache,
                 verbose=not args.quiet,
             ),
             demo_data=data,
@@ -76,7 +77,8 @@ def cmd_build(args: argparse.Namespace) -> int:
         print(f"  provider    {provider.name} · {provider.model}")
         options = AnnotateOptions(
             batch_size=args.batch_size,
-            cache_dir=None if args.no_cache else args.cache_dir,
+            cache_dir=args.cache_dir,
+            use_cache=not args.no_cache,
             courses=args.course,
             verbose=not args.quiet,
         )
